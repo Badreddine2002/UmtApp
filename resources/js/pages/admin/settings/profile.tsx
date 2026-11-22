@@ -1,0 +1,107 @@
+import { Transition } from '@headlessui/react';
+import { Form, Head, usePage } from '@inertiajs/react';
+import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import Heading from '@/components/heading';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useT } from '@/hooks/use-t';
+import AdminLayout from '@/layouts/admin-layout';
+import SettingsLayout from '@/layouts/settings/layout';
+import { edit } from '@/routes/profile';
+
+export default function Profile() {
+    const { auth } = usePage().props;
+    const { t } = useT();
+
+    return (
+        <AdminLayout
+            breadcrumbs={[{ title: t('admin.profile'), href: edit() }]}
+        >
+            <Head title={t('admin.profile')} />
+
+            <h1 className="sr-only">{t('admin.profile')}</h1>
+
+            <SettingsLayout>
+                <div className="space-y-6">
+                    <Heading
+                        variant="small"
+                        title={t('admin.profileTitle')}
+                        description={t('admin.profileDescription')}
+                    />
+
+                    <Form
+                        {...ProfileController.update.form()}
+                        options={{ preserveScroll: true }}
+                        className="space-y-6"
+                    >
+                        {({ processing, recentlySuccessful, errors }) => (
+                            <>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="name">
+                                        {t('admin.name')}
+                                    </Label>
+                                    <Input
+                                        id="name"
+                                        className="mt-1 block w-full"
+                                        defaultValue={auth.user?.name}
+                                        name="name"
+                                        required
+                                        autoComplete="name"
+                                        placeholder={t('admin.namePlaceholder')}
+                                    />
+                                    <InputError
+                                        className="mt-2"
+                                        message={errors.name}
+                                    />
+                                </div>
+
+                                <div className="grid gap-2">
+                                    <Label htmlFor="email">
+                                        {t('auth.email')}
+                                    </Label>
+                                    <Input
+                                        id="email"
+                                        type="email"
+                                        dir="ltr"
+                                        className="mt-1 block w-full"
+                                        defaultValue={auth.user?.email}
+                                        name="email"
+                                        required
+                                        autoComplete="username"
+                                    />
+                                    <InputError
+                                        className="mt-2"
+                                        message={errors.email}
+                                    />
+                                </div>
+
+                                <div className="flex items-center gap-4">
+                                    <Button
+                                        disabled={processing}
+                                        data-test="update-profile-button"
+                                    >
+                                        {t('common.save')}
+                                    </Button>
+
+                                    <Transition
+                                        show={recentlySuccessful}
+                                        enter="transition ease-in-out"
+                                        enterFrom="opacity-0"
+                                        leave="transition ease-in-out"
+                                        leaveTo="opacity-0"
+                                    >
+                                        <p className="text-sm text-neutral-600">
+                                            {t('common.saved')}
+                                        </p>
+                                    </Transition>
+                                </div>
+                            </>
+                        )}
+                    </Form>
+                </div>
+            </SettingsLayout>
+        </AdminLayout>
+    );
+}
