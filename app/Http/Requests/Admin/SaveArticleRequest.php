@@ -20,11 +20,16 @@ class SaveArticleRequest extends FormRequest
     {
         $article = $this->route('article');
 
-        if ($article instanceof Article) {
-            return $this->user()->can('update', $article);
+        $user = $this->user();
+        $canSave = $article instanceof Article
+            ? $user->can('update', $article)
+            : $user->can('create', Article::class);
+
+        if ($this->input('status') === ContentStatus::Published->value) {
+            return $canSave && $user->can('publish', $article ?? Article::class);
         }
 
-        return $this->user()->can('create', Article::class);
+        return $canSave;
     }
 
     /**
@@ -41,7 +46,7 @@ class SaveArticleRequest extends FormRequest
             'fr.subtitle' => ['nullable', 'string', 'max:500'],
             'fr.body' => ['nullable', 'string', 'max:100000'],
 
-            'image' => ['nullable', File::image()->types(['jpg', 'jpeg', 'png', 'webp'])->max(5 * 1024)],
+            'image' => ['nullable', File::image()->types(['jpg', 'jpeg', 'png', 'webp'])->max(5 * 1024), Rule::dimensions()->maxWidth(5000)->maxHeight(5000)],
             'remove_image' => ['boolean'],
             'document' => ['nullable', File::types(['pdf', 'doc', 'docx'])->max(10 * 1024)],
             'remove_document' => ['boolean'],

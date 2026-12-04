@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'request_received' => 'Si un compte correspond à cette adresse, vous recevrez un lien de réinitialisation.',
     'reset' => 'Votre mot de passe a été réinitialisé !',
     'sent' => 'Nous vous avons envoyé par email le lien de réinitialisation du mot de passe !',
     'throttled' => 'Veuillez patienter avant de réessayer.',

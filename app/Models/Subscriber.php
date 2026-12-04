@@ -12,6 +12,8 @@ class Subscriber extends Model
 {
     use HasFactory;
 
+    protected $casts = ['confirmed_at' => 'datetime'];
+
     /**
      * @var list<string>
      */

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
-    Storage::fake('public');
+    Storage::fake('article-media');
     $this->seed(CategoriesSeeder::class);
     $this->news = Category::where('key', 'news')->firstOrFail();
 });
@@ -88,7 +88,7 @@ test('a post can be created with title, subtitle, image, document, video and tex
     $image = $article->getFirstMedia('image');
     expect($image->hasGeneratedConversion('thumb'))->toBeTrue()
         ->and($image->file_name)->not->toBe('photo.jpg');
-    Storage::disk('public')->assertExists($image->getPathRelativeToRoot('thumb'));
+    Storage::disk('article-media')->assertExists($image->getPathRelativeToRoot('thumb'));
 });
 
 test('french is optional and arabic title is required', function () {

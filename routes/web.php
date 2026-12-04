@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Public\ArticleController;
+use App\Http\Controllers\Public\ArticleMediaController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\NewsletterController;
@@ -24,6 +25,11 @@ Route::get('/', function (Request $request) {
     ]);
 })->name('root');
 
+Route::get('article-media/{media}/{conversion?}', ArticleMediaController::class)
+    ->whereNumber('media')
+    ->whereIn('conversion', ['thumb', 'card', 'large'])
+    ->name('articles.media');
+
 Route::prefix('{locale}')
     ->where(['locale' => Locales::routePattern()])
     ->group(function () {
@@ -31,11 +37,14 @@ Route::prefix('{locale}')
 
         Route::get('contact', [ContactController::class, 'show'])->name('contact');
         Route::post('contact', [ContactController::class, 'store'])
-            ->middleware('throttle:5,1')
+            ->middleware('throttle:5,1,contact')
             ->name('contact.store');
         Route::post('newsletter', NewsletterController::class)
-            ->middleware('throttle:5,1')
+            ->middleware('throttle:5,1,newsletter')
             ->name('newsletter.store');
+        Route::match(['get', 'post'], 'newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirm'])
+            ->middleware(['signed', 'throttle:10,1,newsletter-confirm'])
+            ->name('newsletter.confirm');
 
         // Keep these two last: they match any slug (specific pages such as
         // /search or /contact must be declared above them).

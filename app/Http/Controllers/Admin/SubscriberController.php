@@ -19,7 +19,7 @@ class SubscriberController extends Controller
     {
         $search = trim((string) $request->query('search', ''));
 
-        $subscribers = Subscriber::query()
+        $subscribers = Subscriber::query()->whereNotNull('confirmed_at')
             ->when($search !== '', fn ($query) => $query->where('email', 'like', "%{$search}%"))
             ->latest()
             ->paginate(30)
@@ -47,10 +47,10 @@ class SubscriberController extends Controller
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['email', 'locale', 'subscribed_at']);
 
-            Subscriber::query()->orderBy('id')->chunk(500, function ($subscribers) use ($out) {
+            Subscriber::query()->whereNotNull('confirmed_at')->orderBy('id')->chunk(500, function ($subscribers) use ($out) {
                 foreach ($subscribers as $subscriber) {
                     fputcsv($out, [
-                        $subscriber->email,
+                        preg_match('/^[=+@-]/', $subscriber->email) ? "'".$subscriber->email : $subscriber->email,
                         $subscriber->locale,
                         $subscriber->created_at?->toDateTimeString(),
                     ]);

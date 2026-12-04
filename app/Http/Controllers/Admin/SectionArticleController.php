@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveArticleRequest;
 use App\Models\Article;
 use App\Models\Category;
+use App\Support\ArticlePresenter;
 use App\Support\PublicUrls;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,7 +38,7 @@ class SectionArticleController extends Controller
                 'status' => $article->status->value,
                 'published_at' => $article->published_at?->toIso8601String(),
                 'updated_at' => $article->updated_at?->toIso8601String(),
-                'thumbnail' => $article->getFirstMediaUrl('image', 'thumb') ?: null,
+                'thumbnail' => $this->mediaProps($article->getFirstMedia('image'), 'thumb')['url'] ?? null,
                 'has_document' => $article->getFirstMedia('document') !== null,
                 'has_video' => filled($article->video_url),
                 'is_featured' => $article->is_featured,
@@ -164,7 +165,7 @@ class SectionArticleController extends Controller
         }
 
         return [
-            'url' => $media->getUrl($conversion),
+            'url' => ArticlePresenter::mediaUrl($media, $conversion),
             'name' => $media->name.'.'.$media->extension, // original name, not the random stored one
             'size' => $media->size,
         ];

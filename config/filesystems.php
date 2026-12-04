@@ -38,6 +38,12 @@ return [
             'report' => false,
         ],
 
+        'article-media' => [
+            'driver' => 'local',
+            'root' => storage_path('app/article-media'),
+            'throw' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

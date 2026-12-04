@@ -104,7 +104,8 @@ class SaveArticle
             // Single-file collections replace the previous file automatically.
             $article->addMedia($file)
                 ->usingFileName($this->safeFileName($file))
-                ->toMediaCollection($collection);
+                ->storingConversionsOnDisk('article-media')
+                ->toMediaCollection($collection, 'article-media');
 
             return;
         }

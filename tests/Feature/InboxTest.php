@@ -86,7 +86,8 @@ test('a visitor can subscribe to the newsletter once', function () {
 
     expect(Subscriber::sole())
         ->email->toBe('reader@example.org')
-        ->locale->toBe('fr');
+        ->locale->toBe('fr')
+        ->confirmed_at->toBeNull();
 });
 
 test('newsletter errors use their own error bag', function () {

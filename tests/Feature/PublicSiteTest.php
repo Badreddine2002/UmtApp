@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
-    Storage::fake('public');
+    Storage::fake('article-media');
     $this->seed(CategoriesSeeder::class);
     $this->editor = publicationAdmin();
 });

@@ -19,6 +19,7 @@ class SubscriberFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'locale' => 'ar',
             'ip_address' => '127.0.0.1',
+            'confirmed_at' => now(),
         ];
     }
 }

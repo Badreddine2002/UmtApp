@@ -98,10 +98,12 @@ class Article extends Model implements HasMedia, TranslatableContract
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('image')
+            ->useDisk('article-media')
             ->singleFile()
             ->acceptsMimeTypes(self::IMAGE_MIMES);
 
         $this->addMediaCollection('document')
+            ->useDisk('article-media')
             ->singleFile()
             ->acceptsMimeTypes(self::DOCUMENT_MIMES);
     }

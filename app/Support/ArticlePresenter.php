@@ -56,7 +56,7 @@ final class ArticlePresenter
             'reading_time' => self::readingTime(($translation?->title ?? '').' '.$body),
             'video_embed_url' => $article->videoEmbedUrl(),
             'document' => $document ? [
-                'url' => $document->getUrl(),
+                'url' => self::mediaUrl($document),
                 'name' => $document->name.'.'.$document->extension,
                 'size' => $document->size,
                 'extension' => strtoupper($document->extension),
@@ -85,14 +85,23 @@ final class ArticlePresenter
             return null;
         }
 
-        $url = fn (string $conversion) => $media->hasGeneratedConversion($conversion)
-            ? $media->getUrl($conversion)
-            : $media->getUrl();
+        $url = fn (string $conversion) => self::mediaUrl($media, $conversion);
 
         return [
             'thumb' => $url('thumb'),
             'card' => $url('card'),
             'large' => $url('large'),
         ];
+    }
+
+    public static function mediaUrl(Media $media, string $conversion = ''): string
+    {
+        $parameters = ['media' => $media->getKey()];
+
+        if ($conversion !== '' && $media->hasGeneratedConversion($conversion)) {
+            $parameters['conversion'] = $conversion;
+        }
+
+        return route('articles.media', $parameters, absolute: false);
     }
 }
